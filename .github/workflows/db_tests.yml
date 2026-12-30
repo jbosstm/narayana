@@ -31,6 +31,7 @@ jobs:
     timeout-minutes: 120
     runs-on: ubuntu-latest
     strategy:
+      fail-fast: false
       matrix:
         database: ${{ fromJson(inputs.enabled_databases) }}
     env:
@@ -92,6 +93,7 @@ jobs:
     name: Testing QA_TARGET ${{ matrix.qa_target }} with JDK ${{ inputs.jdk_version }} and DB ${{ matrix.database }}
     runs-on: ubuntu-latest
     strategy:
+      fail-fast: false
       matrix:
         database: ${{ fromJson(inputs.enabled_databases) }}
         qa_target: [ 'junit-testsuite', 'junit-jts-testsuite', 'junit-jts-testsuite-crashrecovery', 'junit-jdbc-testsuite' ]
