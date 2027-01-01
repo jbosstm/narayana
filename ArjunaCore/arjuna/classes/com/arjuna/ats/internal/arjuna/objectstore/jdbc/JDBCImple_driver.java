@@ -590,6 +590,7 @@ public abstract class JDBCImple_driver {
 		if (typeName.startsWith("/"))
 			typeName = typeName.substring(1);
 		boolean result = false;
+		boolean written = false;
 
 		int imageSize = (int) state.length();
 
@@ -630,7 +631,7 @@ public abstract class JDBCImple_driver {
                         pstmt2.setInt(4, stateType);
                         int executeUpdate = pstmt2.executeUpdate();
                         if (executeUpdate != 0) {
-                            result = true;
+                            written = true;
                         } else {
                             tsLogger.i18NLogger.warn_objectstore_JDBCImple_nothingtoupdate(objUid.toString());
                         }
@@ -651,7 +652,7 @@ public abstract class JDBCImple_driver {
     
     					int executeUpdate = pstmt2.executeUpdate();
     					if (executeUpdate != 0) {
-    					    result = true;
+    					    written = true;
     					} else {
                             tsLogger.i18NLogger.warn_objectstore_JDBCImple_nothingtoinsert(objUid.toString());
                         }
@@ -661,6 +662,10 @@ public abstract class JDBCImple_driver {
 				}
 
 				connection.commit();
+				// The row is only stored once the commit succeeds: a commit that
+				// throws leaves nothing behind, so reporting the write as done
+				// would tell the caller a state was recorded when it was not.
+				result = written;
 			} catch (Exception e) {
 				tsLogger.i18NLogger.warn_objectstore_JDBCImple_writefailed(e);
 			} finally {
